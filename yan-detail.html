@@ -1,0 +1,1611 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yan Detail — Gestão</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8C96A;
+    --gold-dark: #8B6914;
+    --black: #0A0A0A;
+    --dark2: #1A1A1A;
+    --dark3: #222222;
+    --border: rgba(201,168,76,0.2);
+    --border-bright: rgba(201,168,76,0.5);
+    --text: #F0E8D6;
+    --text-muted: rgba(240,232,214,0.5);
+    --green: #6FCF97;
+    --red: #EB6B6B;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse at 20% 0%, rgba(201,168,76,0.04) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 100%, rgba(201,168,76,0.03) 0%, transparent 60%);
+  }
+
+  /* HEADER + NAV */
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 14px 40px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(10px);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo-shield { width: 46px; height: 46px; flex-shrink: 0; }
+  .logo-shield svg { width: 100%; height: 100%; }
+
+  .brand h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--gold-dark));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+  }
+
+  .brand p {
+    font-size: 0.55rem;
+    letter-spacing: 0.3em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-top: 3px;
+  }
+
+  nav {
+    margin-left: 40px;
+    display: flex;
+    gap: 4px;
+  }
+
+  .nav-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    padding: 12px 18px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .nav-btn:hover { color: var(--text); }
+  .nav-btn.active { color: var(--gold-light); border-bottom-color: var(--gold); }
+  .nav-btn .ic { font-size: 0.95rem; }
+
+  .header-right { margin-left: auto; text-align: right; }
+  .current-date {
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  main { max-width: 1300px; margin: 0 auto; padding: 36px 40px 60px; }
+
+  .view { display: none; }
+  .view.active { display: block; animation: fadeIn 0.35s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .page-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .page-head h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.9rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--gold-light);
+    line-height: 1;
+  }
+  .page-head p { font-size: 0.7rem; color: var(--text-muted); margin-top: 6px; letter-spacing: 0.05em; }
+
+  /* MONTH NAV */
+  .month-nav { display: flex; align-items: center; gap: 8px; }
+  .month-nav .m-label {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.15rem;
+    font-weight: 600;
+    min-width: 170px;
+    text-align: center;
+    color: var(--text);
+  }
+  .icon-btn {
+    background: var(--dark2);
+    border: 1px solid var(--border);
+    color: var(--gold);
+    width: 34px; height: 34px;
+    border-radius: 2px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+  }
+  .icon-btn:hover { border-color: var(--gold); background: rgba(201,168,76,0.08); }
+
+  /* STATS */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  .stats-grid.small .stat-value { font-size: 1.5rem; }
+  .stats-grid.small .stat-card { padding: 18px 22px; }
+
+  .stat-card {
+    background: var(--dark2);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .stat-card:hover { border-color: var(--border-bright); }
+  .stat-card:hover::before { opacity: 1; }
+
+  .stat-label {
+    font-size: 0.58rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+  .stat-value {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem;
+    font-weight: 600;
+    color: var(--gold-light);
+    line-height: 1;
+  }
+  .stat-value.green { color: var(--green); }
+  .stat-value.red { color: var(--red); }
+  .stat-value.plain { color: var(--text); }
+  .stat-sub { font-size: 0.65rem; color: var(--text-muted); margin-top: 6px; }
+
+  /* GRIDS */
+  .content-grid { display: grid; grid-template-columns: 400px 1fr; gap: 24px; align-items: start; }
+  .dash-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 24px; margin-top: 24px; }
+  .dash-grid.three { grid-template-columns: 1fr 1fr 1fr; }
+
+  .panel {
+    background: var(--dark2);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .panel-header {
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .panel-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--gold-light);
+  }
+  .panel-note { font-size: 0.6rem; color: var(--text-muted); letter-spacing: 0.1em; text-transform: uppercase; }
+  .panel-body { padding: 24px; }
+
+  /* FORM */
+  .form-group { margin-bottom: 16px; }
+  label {
+    display: block;
+    font-size: 0.58rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+  input, select, textarea {
+    width: 100%;
+    background: var(--dark3);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 400;
+    padding: 10px 14px;
+    border-radius: 2px;
+    outline: none;
+    transition: border-color 0.2s;
+    color-scheme: dark;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--gold); }
+  select option { background: var(--dark3); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .btn-primary {
+    width: 100%;
+    background: linear-gradient(135deg, var(--gold-dark), var(--gold), var(--gold-dark));
+    border: none;
+    color: var(--black);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 14px;
+    border-radius: 2px;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+  .btn-primary:hover { opacity: 0.9; }
+  .btn-primary:active { transform: scale(0.99); }
+
+  .btn-ghost {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    padding: 7px 14px;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* FILTER BAR */
+  .filter-bar {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 14px 24px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .filter-bar select, .filter-bar input { width: auto; font-size: 0.75rem; padding: 7px 12px; }
+  .filter-label { font-size: 0.58rem; letter-spacing: 0.15em; color: var(--text-muted); text-transform: uppercase; }
+
+  .chips { display: flex; gap: 6px; }
+  .chip {
+    background: var(--dark3);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.62rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 7px 14px;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .chip:hover { color: var(--text); }
+  .chip.active { border-color: var(--gold); color: var(--gold); background: rgba(201,168,76,0.07); }
+
+  /* TABLE */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+  thead th {
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 0.56rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  tbody tr { border-bottom: 1px solid rgba(201,168,76,0.07); transition: background 0.15s; }
+  tbody tr:hover { background: rgba(201,168,76,0.04); }
+  tbody td { padding: 13px 16px; color: var(--text); font-weight: 300; }
+  .td-strong { font-weight: 500; }
+  .td-price { color: var(--gold-light); font-family: 'Cormorant Garamond', serif; font-size: 1rem; font-weight: 600; white-space: nowrap; }
+  .td-profit { color: var(--green); font-family: 'Cormorant Garamond', serif; font-size: 1rem; font-weight: 600; white-space: nowrap; }
+  .td-expense { color: var(--red); font-family: 'Cormorant Garamond', serif; font-size: 1rem; font-weight: 600; white-space: nowrap; }
+  .muted { color: var(--text-muted); }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 50px;
+    font-size: 0.58rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 500;
+    border: 1px solid;
+    background: transparent;
+    font-family: 'Montserrat', sans-serif;
+  }
+  button.badge { cursor: pointer; }
+  .badge-green { background: rgba(111,207,151,0.12); color: var(--green); border-color: rgba(111,207,151,0.3); }
+  .badge-gold { background: rgba(201,168,76,0.12); color: var(--gold); border-color: rgba(201,168,76,0.3); }
+  .badge-red { background: rgba(235,107,107,0.1); color: var(--red); border-color: rgba(235,107,107,0.3); }
+
+  .btn-del {
+    background: transparent;
+    border: 1px solid rgba(255,80,80,0.2);
+    color: rgba(255,80,80,0.5);
+    font-size: 0.65rem;
+    padding: 4px 10px;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-del:hover { border-color: #ff5050; color: #ff5050; }
+
+  .empty-state { text-align: center; padding: 50px 20px; color: var(--text-muted); font-size: 0.8rem; }
+  .empty-state .icon { font-size: 2rem; margin-bottom: 10px; opacity: 0.3; }
+
+  .profit-highlight {
+    background: linear-gradient(135deg, rgba(111,207,151,0.05), rgba(111,207,151,0.02));
+    border: 1px solid rgba(111,207,151,0.15);
+    border-radius: 2px;
+    padding: 16px 20px;
+    margin: 0 24px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .profit-highlight.red { background: rgba(235,107,107,0.04); border-color: rgba(235,107,107,0.2); }
+  .profit-highlight .label { font-size: 0.58rem; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(111,207,151,0.65); }
+  .profit-highlight.red .label { color: rgba(235,107,107,0.7); }
+  .profit-highlight .value { font-family: 'Cormorant Garamond', serif; font-size: 1.6rem; font-weight: 600; color: var(--green); }
+  .profit-highlight.red .value { color: var(--red); }
+
+  .month-pills { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px 24px; border-top: 1px solid var(--border); }
+  .month-pill {
+    background: var(--dark3);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 8px 14px;
+    font-size: 0.65rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--text-muted);
+  }
+  .month-pill:hover, .month-pill.active { border-color: var(--gold); color: var(--gold); background: rgba(201,168,76,0.06); }
+
+  /* CHART */
+  .chart { display: flex; align-items: flex-end; gap: 14px; height: 220px; padding: 10px 6px 0; }
+  .chart-col { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; min-width: 0; }
+  .chart-bars { flex: 1; display: flex; align-items: flex-end; gap: 5px; width: 100%; justify-content: center; }
+  .bar { width: 100%; max-width: 30px; border-radius: 2px 2px 0 0; min-height: 2px; position: relative; transition: height 0.5s ease; }
+  .bar.fat { background: linear-gradient(180deg, var(--gold-light), var(--gold-dark)); }
+  .bar.gas { background: linear-gradient(180deg, #F08A8A, #8E3A3A); }
+  .chart-x { font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); margin-top: 10px; }
+  .chart-col.sel .chart-x { color: var(--gold); font-weight: 600; }
+  .chart-net { font-size: 0.62rem; margin-top: 4px; font-weight: 500; white-space: nowrap; }
+  .legend { display: flex; gap: 18px; font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); }
+  .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+
+  /* H BARS */
+  .hbar-row { margin-bottom: 14px; }
+  .hbar-top { display: flex; justify-content: space-between; font-size: 0.74rem; margin-bottom: 6px; gap: 10px; }
+  .hbar-top span:last-child { color: var(--gold-light); font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 0.95rem; white-space: nowrap; }
+  .hbar-track { height: 5px; background: var(--dark3); border-radius: 3px; overflow: hidden; }
+  .hbar-fill { height: 100%; background: linear-gradient(90deg, var(--gold-dark), var(--gold-light)); border-radius: 3px; transition: width 0.5s ease; }
+  .hbar-fill.red { background: linear-gradient(90deg, #8E3A3A, #F08A8A); }
+  .hbar-top.red span:last-child { color: var(--red); }
+
+  /* AGENDA */
+  .day-group { border-bottom: 1px solid var(--border); }
+  .day-group:last-child { border-bottom: none; }
+  .day-title {
+    padding: 12px 24px;
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    background: rgba(201,168,76,0.04);
+    display: flex;
+    justify-content: space-between;
+  }
+  .appt {
+    display: grid;
+    grid-template-columns: 62px 1fr auto;
+    gap: 16px;
+    padding: 16px 24px;
+    align-items: center;
+    border-top: 1px solid rgba(201,168,76,0.07);
+  }
+  .appt-time { font-family: 'Cormorant Garamond', serif; font-size: 1.35rem; font-weight: 600; color: var(--gold-light); }
+  .appt-main .who { font-weight: 500; font-size: 0.88rem; }
+  .appt-main .what { font-size: 0.72rem; color: var(--text-muted); margin-top: 3px; line-height: 1.5; }
+  .appt-main .what a { color: var(--green); text-decoration: none; }
+  .appt-main .what a:hover { text-decoration: underline; }
+  .appt-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+  .btn-ok {
+    background: rgba(111,207,151,0.1);
+    border: 1px solid rgba(111,207,151,0.35);
+    color: var(--green);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 6px 12px;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .btn-ok:hover { background: rgba(111,207,151,0.2); }
+  .appt.done, .appt.canceled { opacity: 0.55; }
+
+  .mini-appt { display: flex; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid rgba(201,168,76,0.08); }
+  .mini-appt:last-child { border-bottom: none; }
+  .mini-appt .d { text-align: center; min-width: 46px; }
+  .mini-appt .d b { display: block; font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; color: var(--gold-light); line-height: 1; }
+  .mini-appt .d small { font-size: 0.55rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-muted); }
+  .mini-appt .t { font-size: 0.78rem; }
+  .mini-appt .t span { display: block; font-size: 0.66rem; color: var(--text-muted); margin-top: 2px; }
+
+  .backup { margin-top: 40px; display: flex; gap: 10px; justify-content: center; align-items: center; flex-wrap: wrap; }
+  .backup span { font-size: 0.6rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-muted); }
+
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--gold-dark); border-radius: 2px; }
+
+  @media (max-width: 1100px) {
+    .content-grid, .dash-grid, .dash-grid.three { grid-template-columns: 1fr; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 760px) {
+    header { padding: 12px 18px; }
+    .header-right { display: none; }
+    nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      margin: 0; justify-content: space-around;
+      background: rgba(10,10,10,0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      z-index: 200; padding-bottom: env(safe-area-inset-bottom);
+    }
+    .nav-btn { flex-direction: column; gap: 3px; font-size: 0.52rem; letter-spacing: 0.1em; padding: 10px 6px; border-bottom: none; border-top: 2px solid transparent; flex: 1; justify-content: center; }
+    .nav-btn.active { border-top-color: var(--gold); }
+    .nav-btn .ic { font-size: 1.15rem; }
+    main { padding: 22px 16px 100px; }
+    .stats-grid { gap: 10px; }
+    .stat-card { padding: 16px; }
+    .stat-value { font-size: 1.45rem; }
+    .stats-grid.small .stat-value { font-size: 1.2rem; }
+    .page-head h2 { font-size: 1.5rem; }
+    .appt { grid-template-columns: 52px 1fr; }
+    .appt-actions { grid-column: 1 / -1; justify-content: flex-start; }
+    .chart { gap: 6px; }
+    .chart-net { font-size: 0.5rem; }
+  }
+  /* LOGIN + NUVEM */
+  .login-overlay {
+    position: fixed; inset: 0; z-index: 1000;
+    background: var(--black);
+    background-image: radial-gradient(ellipse at 50% 0%, rgba(201,168,76,0.08) 0%, transparent 60%);
+    align-items: center; justify-content: center; padding: 20px;
+  }
+  .login-card {
+    width: 100%; max-width: 380px;
+    background: var(--dark2);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 36px 30px;
+    text-align: center;
+  }
+  .login-card h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem; font-weight: 700; letter-spacing: 0.12em;
+    background: linear-gradient(135deg, var(--gold-light), var(--gold), var(--gold-dark));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    line-height: 1;
+  }
+  .login-card p { font-size: 0.58rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--text-muted); margin: 8px 0 28px; }
+  .login-card .form-group { text-align: left; }
+  .login-err { min-height: 18px; font-size: 0.72rem; color: var(--red); margin-bottom: 6px; text-align: left; }
+  .link-btn { background: none; border: none; color: var(--text-muted); font-family: 'Montserrat', sans-serif; font-size: 0.66rem; letter-spacing: 0.05em; margin-top: 16px; cursor: pointer; text-decoration: underline; }
+  .link-btn:hover { color: var(--gold); }
+  .cloud-status { font-size: 0.6rem; letter-spacing: 0.08em; margin-top: 4px; }
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</head>
+<body>
+
+<!-- Tela de login (só aparece quando a nuvem está configurada) -->
+<div id="loginOverlay" class="login-overlay" style="display:none">
+  <form class="login-card" onsubmit="doLogin(event)">
+    <h1>YAN DETAIL</h1>
+    <p>Estética Automotiva · Acesso restrito</p>
+    <div class="form-group"><label>E-mail</label><input type="email" id="lEmail" autocomplete="username" required></div>
+    <div class="form-group"><label>Senha</label><input type="password" id="lPass" autocomplete="current-password" required></div>
+    <div class="login-err" id="loginErr"></div>
+    <button class="btn-primary" type="submit" style="margin-top:0">Entrar</button>
+    <button type="button" class="link-btn" onclick="resetSenha()">Esqueci minha senha</button>
+  </form>
+</div>
+
+<header>
+  <div class="logo-shield">
+    <svg viewBox="0 0 100 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M50 5 L90 20 L90 60 Q90 90 50 105 Q10 90 10 60 L10 20 Z" fill="none" stroke="url(#goldGrad)" stroke-width="3"/>
+      <g stroke="url(#goldGrad)" stroke-width="2" fill="none">
+        <path d="M20 58 Q22 48 35 44 L45 40 Q50 38 55 40 L70 44 Q78 48 80 58"/>
+        <path d="M18 58 L82 58 L82 65 L18 65 Z"/>
+        <circle cx="32" cy="65" r="7"/>
+        <circle cx="68" cy="65" r="7"/>
+        <circle cx="32" cy="65" r="3"/>
+        <circle cx="68" cy="65" r="3"/>
+      </g>
+      <defs>
+        <linearGradient id="goldGrad" x1="0" y1="0" x2="100" y2="110" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#E8C96A"/>
+          <stop offset="50%" stop-color="#C9A84C"/>
+          <stop offset="100%" stop-color="#8B6914"/>
+        </linearGradient>
+      </defs>
+    </svg>
+  </div>
+  <div class="brand">
+    <h1>YAN DETAIL</h1>
+    <p>Estética Automotiva · Gestão</p>
+  </div>
+
+  <nav>
+    <button class="nav-btn active" data-view="dashboard"><span class="ic">◈</span>Dashboard</button>
+    <button class="nav-btn" data-view="vendas"><span class="ic">$</span>Vendas</button>
+    <button class="nav-btn" data-view="agenda"><span class="ic">▦</span>Agenda</button>
+    <button class="nav-btn" data-view="gastos"><span class="ic">↓</span>Gastos</button>
+  </nav>
+
+  <div class="header-right">
+    <span class="current-date" id="currentDate"></span>
+    <div class="cloud-status" id="cloudStatus"></div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ═════════════ DASHBOARD ═════════════ -->
+  <section class="view active" id="view-dashboard">
+    <div class="page-head">
+      <div>
+        <h2>Dashboard</h2>
+        <p>Visão geral do negócio no mês selecionado</p>
+      </div>
+      <div class="month-nav">
+        <button class="icon-btn" onclick="dashShift(-1)">‹</button>
+        <div class="m-label" id="dashLabel"></div>
+        <button class="icon-btn" onclick="dashShift(1)">›</button>
+        <button class="btn-ghost" onclick="dashToday()" style="margin-left:6px">Hoje</button>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Faturamento</div>
+        <div class="stat-value" id="dFat">R$ 0</div>
+        <div class="stat-sub" id="dFatSub">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Gastos da empresa</div>
+        <div class="stat-value red" id="dGas">R$ 0</div>
+        <div class="stat-sub" id="dGasSub">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Lucro líquido</div>
+        <div class="stat-value green" id="dLiq">R$ 0</div>
+        <div class="stat-sub">vendas − custos − gastos</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">A receber</div>
+        <div class="stat-value" id="dRec">R$ 0</div>
+        <div class="stat-sub" id="dRecSub">—</div>
+      </div>
+    </div>
+
+    <div class="stats-grid small">
+      <div class="stat-card">
+        <div class="stat-label">Atendimentos</div>
+        <div class="stat-value plain" id="dQtd">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Ticket médio</div>
+        <div class="stat-value plain" id="dTicket">R$ 0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Margem líquida</div>
+        <div class="stat-value plain" id="dMargem">0%</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Agendados hoje</div>
+        <div class="stat-value plain" id="dHoje">0</div>
+      </div>
+    </div>
+
+    <div class="dash-grid">
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Evolução — últimos 6 meses</span>
+          <div class="legend"><span><i style="background:var(--gold)"></i>Faturamento</span><span><i style="background:#D86A6A"></i>Gastos</span></div>
+        </div>
+        <div class="panel-body"><div class="chart" id="dChart"></div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Próximos agendamentos</span>
+          <button class="btn-ghost" onclick="goTo('agenda')">Ver agenda</button>
+        </div>
+        <div class="panel-body" id="dNext"></div>
+      </div>
+    </div>
+
+    <div class="dash-grid" style="grid-template-columns:1fr 1fr">
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">Serviços mais vendidos</span><span class="panel-note">por faturamento</span></div>
+        <div class="panel-body" id="dServicos"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">Gastos por categoria</span><span class="panel-note">no mês</span></div>
+        <div class="panel-body" id="dCategorias"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════════ VENDAS ═════════════ -->
+  <section class="view" id="view-vendas">
+    <div class="page-head">
+      <div>
+        <h2>Vendas</h2>
+        <p>Registre os serviços realizados e acompanhe o lucro</p>
+      </div>
+    </div>
+
+    <div class="stats-grid" style="grid-template-columns:repeat(4,1fr)">
+      <div class="stat-card"><div class="stat-label">Total vendido (mês)</div><div class="stat-value" id="statTotalMes">R$ 0</div><div class="stat-sub" id="statMesNome">—</div></div>
+      <div class="stat-card"><div class="stat-label">Lucro do mês</div><div class="stat-value green" id="statLucroMes">R$ 0</div><div class="stat-sub">após custos dos serviços</div></div>
+      <div class="stat-card"><div class="stat-label">Total geral</div><div class="stat-value" id="statTotalGeral">R$ 0</div><div class="stat-sub">todas as vendas</div></div>
+      <div class="stat-card"><div class="stat-label">Serviços no mês</div><div class="stat-value plain" id="statCount">0</div><div class="stat-sub">atendimentos</div></div>
+    </div>
+
+    <div class="content-grid" style="margin-top:24px">
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">Registrar Venda</span></div>
+        <div class="panel-body">
+          <div class="form-group"><label>Cliente</label><input type="text" id="fCliente" placeholder="Nome do cliente"></div>
+          <div class="form-group">
+            <label>Serviço</label>
+            <select id="fServico">
+              <option value="">Selecionar serviço...</option>
+              <option>Lavagem Simples</option>
+              <option>Lavagem Completa</option>
+              <option>Polimento</option>
+              <option>Cristalização</option>
+              <option>Higienização Interna</option>
+              <option>Vitrificação</option>
+              <option>PPF (Película Protetora)</option>
+              <option>Detailing Completo</option>
+              <option>Impermeabilização de Bancos</option>
+              <option>Pretinho de Pneu</option>
+              <option>Outro</option>
+            </select>
+          </div>
+          <div class="form-group" id="grpOutro" style="display:none"><label>Descrever Serviço</label><input type="text" id="fOutro" placeholder="Descreva o serviço..."></div>
+          <div class="form-row">
+            <div class="form-group"><label>Valor Cobrado (R$)</label><input type="number" id="fValor" placeholder="0,00" min="0" step="0.01" inputmode="decimal"></div>
+            <div class="form-group"><label>Custo (R$)</label><input type="number" id="fCusto" placeholder="0,00" min="0" step="0.01" inputmode="decimal"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Data</label><input type="date" id="fData"></div>
+            <div class="form-group"><label>Pagamento</label><select id="fPag"><option>Pago</option><option>Pendente</option></select></div>
+          </div>
+          <div class="form-group"><label>Veículo (opcional)</label><input type="text" id="fVeiculo" placeholder="Ex: Honda Civic Prata"></div>
+          <button class="btn-primary" onclick="addVenda()">＋ Registrar Venda</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">Histórico de Vendas</span></div>
+        <div class="filter-bar">
+          <span class="filter-label">Filtrar:</span>
+          <select id="filterMes" onchange="renderVendasTable()"><option value="">Todos os meses</option></select>
+          <select id="filterAno" onchange="renderVendasTable()"><option value="">Todos os anos</option></select>
+          <input type="text" id="filterBusca" placeholder="Buscar cliente..." oninput="renderVendasTable()" style="max-width:160px">
+          <button class="btn-ghost" onclick="clearVendaFilters()">Limpar</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Data</th><th>Cliente</th><th>Serviço</th><th>Veículo</th><th>Valor</th><th>Custo</th><th>Lucro</th><th>Status</th><th></th></tr></thead>
+            <tbody id="vendasBody"></tbody>
+          </table>
+          <div class="empty-state" id="vendasEmpty"><div class="icon">🚗</div><div>Nenhuma venda registrada ainda.</div></div>
+        </div>
+        <div id="vendasProfit" style="display:none;padding-top:16px">
+          <div class="profit-highlight">
+            <div><div class="label">Lucro no período filtrado</div><div class="muted" style="font-size:0.65rem;margin-top:2px" id="vendasPeriod"></div></div>
+            <div class="value" id="vendasProfitValue">R$ 0</div>
+          </div>
+        </div>
+        <div class="month-pills" id="monthPills"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════════ AGENDA ═════════════ -->
+  <section class="view" id="view-agenda">
+    <div class="page-head">
+      <div>
+        <h2>Agenda</h2>
+        <p>Agendamentos de clientes — conclua para virar venda automaticamente</p>
+      </div>
+    </div>
+
+    <div class="content-grid">
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">Novo Agendamento</span></div>
+        <div class="panel-body">
+          <div class="form-group"><label>Cliente</label><input type="text" id="aCliente" placeholder="Nome do cliente"></div>
+          <div class="form-group"><label>Telefone / WhatsApp</label><input type="tel" id="aTel" placeholder="(61) 99999-9999" inputmode="tel"></div>
+          <div class="form-group">
+            <label>Serviço</label>
+            <select id="aServico">
+              <option value="">Selecionar serviço...</option>
+              <option>Lavagem Simples</option>
+              <option>Lavagem Completa</option>
+              <option>Polimento</option>
+              <option>Cristalização</option>
+              <option>Higienização Interna</option>
+              <option>Vitrificação</option>
+              <option>PPF (Película Protetora)</option>
+              <option>Detailing Completo</option>
+              <option>Impermeabilização de Bancos</option>
+              <option>Pretinho de Pneu</option>
+              <option>Outro</option>
+            </select>
+          </div>
+          <div class="form-group" id="aGrpOutro" style="display:none"><label>Descrever Serviço</label><input type="text" id="aOutro" placeholder="Descreva o serviço..."></div>
+          <div class="form-row">
+            <div class="form-group"><label>Data</label><input type="date" id="aData"></div>
+            <div class="form-group"><label>Horário</label><input type="time" id="aHora" value="09:00"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Veículo</label><input type="text" id="aVeiculo" placeholder="Ex: Corolla Preto"></div>
+            <div class="form-group"><label>Valor combinado (R$)</label><input type="number" id="aValor" placeholder="0,00" min="0" step="0.01" inputmode="decimal"></div>
+          </div>
+          <div class="form-group"><label>Observações</label><textarea id="aObs" rows="2" placeholder="Ex: Buscar o carro às 8h"></textarea></div>
+          <button class="btn-primary" onclick="addAgenda()">＋ Agendar</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Compromissos</span>
+          <div class="chips" id="agendaChips">
+            <button class="chip active" data-f="proximos">Próximos</button>
+            <button class="chip" data-f="hoje">Hoje</button>
+            <button class="chip" data-f="historico">Histórico</button>
+          </div>
+        </div>
+        <div id="agendaList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════════ GASTOS ═════════════ -->
+  <section class="view" id="view-gastos">
+    <div class="page-head">
+      <div>
+        <h2>Gastos</h2>
+        <p>Despesas da empresa — descontadas do lucro líquido no dashboard</p>
+      </div>
+      <div class="month-nav">
+        <button class="icon-btn" onclick="gastoShift(-1)">‹</button>
+        <div class="m-label" id="gastoLabel"></div>
+        <button class="icon-btn" onclick="gastoShift(1)">›</button>
+        <button class="btn-ghost" onclick="gastoToday()" style="margin-left:6px">Hoje</button>
+      </div>
+    </div>
+
+    <div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
+      <div class="stat-card"><div class="stat-label">Gastos no mês</div><div class="stat-value red" id="gTotal">R$ 0</div><div class="stat-sub" id="gQtd">—</div></div>
+      <div class="stat-card"><div class="stat-label">Maior categoria</div><div class="stat-value plain" id="gTop" style="font-size:1.4rem">—</div><div class="stat-sub" id="gTopSub">—</div></div>
+      <div class="stat-card"><div class="stat-label">Gastos do ano</div><div class="stat-value" id="gAno">R$ 0</div><div class="stat-sub" id="gAnoSub">—</div></div>
+    </div>
+
+    <div class="content-grid" style="margin-top:24px">
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">Adicionar Gasto</span></div>
+        <div class="panel-body">
+          <div class="form-group"><label>Descrição</label><input type="text" id="gDesc" placeholder="Ex: Compra de cera e microfibras"></div>
+          <div class="form-group">
+            <label>Categoria</label>
+            <select id="gCat">
+              <option>Produtos / Insumos</option>
+              <option>Aluguel</option>
+              <option>Água / Energia</option>
+              <option>Equipamentos</option>
+              <option>Manutenção</option>
+              <option>Marketing</option>
+              <option>Ajudante / Salários</option>
+              <option>Combustível / Transporte</option>
+              <option>Impostos / Taxas</option>
+              <option>Outros</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Valor (R$)</label><input type="number" id="gValor" placeholder="0,00" min="0" step="0.01" inputmode="decimal"></div>
+            <div class="form-group"><label>Data</label><input type="date" id="gData"></div>
+          </div>
+          <div class="form-group">
+            <label>Repetir todo mês?</label>
+            <select id="gRep">
+              <option value="0">Não, gasto único</option>
+              <option value="3">Sim, pelos próximos 3 meses</option>
+              <option value="6">Sim, pelos próximos 6 meses</option>
+              <option value="11">Sim, pelos próximos 12 meses</option>
+            </select>
+          </div>
+          <button class="btn-primary" onclick="addGasto()">＋ Registrar Gasto</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">Gastos do mês</span><span class="panel-note" id="gPeriodNote"></span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Valor</th><th></th></tr></thead>
+            <tbody id="gastosBody"></tbody>
+          </table>
+          <div class="empty-state" id="gastosEmpty"><div class="icon">🧾</div><div>Nenhum gasto neste mês.</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="backup">
+    <span>Backup dos dados:</span>
+    <button class="btn-ghost" onclick="exportBackup()">⬇ Exportar</button>
+    <button class="btn-ghost" onclick="document.getElementById('importFile').click()">⬆ Importar</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)">
+  </div>
+  <div class="backup" id="cloudBox"></div>
+</main>
+
+<script>
+  // ─── STORAGE ────────────────────────────────────────
+  const KEYS = { v: 'yanDetail_vendas', a: 'yanDetail_agenda', g: 'yanDetail_gastos' };
+  const MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+
+  function load(k) {
+    try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch (e) { return []; }
+  }
+  let vendas = load(KEYS.v);
+  let agenda = load(KEYS.a);
+  let gastos = load(KEYS.g);
+
+  function save() {
+    localStorage.setItem(KEYS.v, JSON.stringify(vendas));
+    localStorage.setItem(KEYS.a, JSON.stringify(agenda));
+    localStorage.setItem(KEYS.g, JSON.stringify(gastos));
+    if (cloudReady) COLS.forEach(syncCol);
+  }
+
+  // ─── NUVEM (Firebase) ───────────────────────────────
+  // Cole aqui os dados do seu projeto Firebase (veja o passo a passo).
+  // Enquanto o apiKey estiver vazio, o sistema funciona em modo local, como antes.
+  const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyCeHNJm2tYBPTUgDZyQFoip-rcnmBEZOGo",
+    authDomain: "yandetail.firebaseapp.com",
+    projectId: "yandetail",
+    storageBucket: "yandetail.firebasestorage.app",
+    messagingSenderId: "421346434916",
+    appId: "1:421346434916:web:2b5b7ebf59fc713a53a471"
+  };
+
+  const COLS = ['vendas', 'agenda', 'gastos'];
+  const LS = { vendas: KEYS.v, agenda: KEYS.a, gastos: KEYS.g };
+  const CLOUD_CONFIGURED = !!FIREBASE_CONFIG.apiKey;
+  const CLOUD_ON = CLOUD_CONFIGURED && typeof firebase !== 'undefined';
+  let db = null, auth = null, userRef = null, userEmail = '', cloudReady = false, unsubs = [];
+  const lastSynced = { vendas: new Map(), agenda: new Map(), gastos: new Map() };
+
+  const getArr = n => n === 'vendas' ? vendas : n === 'agenda' ? agenda : gastos;
+  function setArr(n, a) { if (n === 'vendas') vendas = a; else if (n === 'agenda') agenda = a; else gastos = a; }
+
+  // Envia só o que mudou (novos/alterados/removidos) para o Firestore
+  async function syncCol(name) {
+    if (!cloudReady) return;
+    const prev = lastSynced[name], now = new Map(), ops = [];
+    getArr(name).forEach(x => {
+      const id = String(x.id), json = JSON.stringify(x);
+      now.set(id, json);
+      if (prev.get(id) !== json) ops.push({ t: 's', id, data: JSON.parse(json) });
+    });
+    prev.forEach((_, id) => { if (!now.has(id)) ops.push({ t: 'd', id }); });
+    if (!ops.length) return;
+
+    lastSynced[name] = now;
+    setStatus('saving');
+    try {
+      const col = userRef.collection(name);
+      for (let i = 0; i < ops.length; i += 400) {
+        const batch = db.batch();
+        ops.slice(i, i + 400).forEach(o => o.t === 's' ? batch.set(col.doc(o.id), o.data) : batch.delete(col.doc(o.id)));
+        await batch.commit();
+      }
+      setStatus('ok');
+    } catch (e) {
+      console.error(e);
+      lastSynced[name] = prev; // tenta de novo no próximo salvamento
+      setStatus('error');
+    }
+  }
+
+  function setStatus(s) {
+    const map = {
+      ok:      ['☁ Salvo na nuvem', 'var(--green)'],
+      saving:  ['☁ Sincronizando…', 'var(--gold)'],
+      offline: ['☁ Sem internet — salva quando voltar', 'var(--gold)'],
+      error:   ['☁ Erro ao sincronizar', 'var(--red)']
+    };
+    const [txt, color] = map[s] || map.ok;
+    const el = $('cloudStatus');
+    el.textContent = txt; el.style.color = color;
+    $('cloudBox').innerHTML =
+      `<span style="color:${color}">${txt}</span>` +
+      (userEmail ? `<span>· ${esc(userEmail)}</span>` : '') +
+      `<button class="btn-ghost" onclick="doLogout()">Sair</button>`;
+  }
+
+  async function startCloud(user) {
+    userRef = db.collection('users').doc(user.uid);
+    userEmail = user.email || '';
+    $('loginOverlay').style.display = 'none';
+    cloudReady = true;
+    setStatus('saving');
+
+    // Primeiro acesso: sobe os dados que já estavam neste aparelho
+    for (const n of COLS) {
+      try {
+        const snap = await userRef.collection(n).limit(1).get({ source: 'server' });
+        if (snap.empty && getArr(n).length) await syncCol(n);
+      } catch (e) { /* sem internet: apenas escuta */ }
+    }
+
+    unsubs.forEach(u => u());
+    unsubs = COLS.map(n => userRef.collection(n).onSnapshot({ includeMetadataChanges: true }, snap => {
+      const arr = snap.docs.map(d => d.data());
+      setArr(n, arr);
+      lastSynced[n] = new Map(arr.map(x => [String(x.id), JSON.stringify(x)]));
+      localStorage.setItem(LS[n], JSON.stringify(arr));
+      setStatus(snap.metadata.hasPendingWrites ? 'saving' : (!navigator.onLine ? 'offline' : 'ok'));
+      renderAll();
+    }, err => { console.error(err); setStatus('error'); }));
+  }
+
+  function stopCloud() {
+    cloudReady = false;
+    unsubs.forEach(u => u()); unsubs = [];
+    COLS.forEach(n => lastSynced[n] = new Map());
+  }
+
+  const AUTH_ERR = {
+    'auth/invalid-credential': 'E-mail ou senha incorretos.',
+    'auth/wrong-password': 'E-mail ou senha incorretos.',
+    'auth/user-not-found': 'E-mail ou senha incorretos.',
+    'auth/invalid-email': 'E-mail inválido.',
+    'auth/too-many-requests': 'Muitas tentativas. Aguarde um pouco e tente de novo.',
+    'auth/network-request-failed': 'Sem conexão com a internet.'
+  };
+
+  async function doLogin(ev) {
+    ev.preventDefault();
+    $('loginErr').textContent = '';
+    try {
+      await auth.signInWithEmailAndPassword($('lEmail').value.trim(), $('lPass').value);
+      $('lPass').value = '';
+    } catch (e) {
+      $('loginErr').textContent = AUTH_ERR[e.code] || 'Não foi possível entrar. Tente novamente.';
+    }
+  }
+
+  async function resetSenha() {
+    const email = $('lEmail').value.trim();
+    if (!email) { $('loginErr').textContent = 'Digite seu e-mail acima e clique de novo.'; return; }
+    try {
+      await auth.sendPasswordResetEmail(email);
+      $('loginErr').style.color = 'var(--green)';
+      $('loginErr').textContent = 'Enviamos um link de redefinição para o seu e-mail.';
+    } catch (e) {
+      $('loginErr').style.color = 'var(--red)';
+      $('loginErr').textContent = AUTH_ERR[e.code] || 'Não foi possível enviar o e-mail.';
+    }
+  }
+
+  async function doLogout() {
+    if (!confirm('Sair da conta? Seus dados continuam salvos na nuvem.')) return;
+    stopCloud();
+    COLS.forEach(n => { setArr(n, []); localStorage.removeItem(LS[n]); });
+    userEmail = '';
+    await auth.signOut();
+    renderAll();
+  }
+
+  function initCloud() {
+    if (!CLOUD_CONFIGURED) {
+      $('cloudBox').innerHTML = '<span>Modo local — dados salvos só neste aparelho</span>';
+      return;
+    }
+    if (!CLOUD_ON) {
+      $('cloudBox').innerHTML = '<span style="color:var(--red)">Não foi possível carregar a nuvem (verifique a internet). Dados só neste aparelho.</span>';
+      return;
+    }
+    firebase.initializeApp(FIREBASE_CONFIG);
+    auth = firebase.auth();
+    db = firebase.firestore();
+    db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
+    $('loginOverlay').style.display = 'flex';
+    auth.onAuthStateChanged(user => {
+      if (user) startCloud(user);
+      else { stopCloud(); $('loginOverlay').style.display = 'flex'; }
+    });
+    window.addEventListener('offline', () => cloudReady && setStatus('offline'));
+    window.addEventListener('online', () => cloudReady && setStatus('saving'));
+  }
+
+  // ─── HELPERS ────────────────────────────────────────
+  const $ = id => document.getElementById(id);
+  const pad = n => String(n).padStart(2, '0');
+  const fmt = n => 'R$ ' + (n || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmt0 = n => 'R$ ' + Math.round(n || 0).toLocaleString('pt-BR');
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+  // Data local (evita o erro de fuso horário do toISOString)
+  function todayStr() {
+    const d = new Date();
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+  const ymOf = s => s.slice(0, 7);
+  const curYM = () => todayStr().slice(0, 7);
+  function addMonths(ym, delta) {
+    const [y, m] = ym.split('-').map(Number);
+    const d = new Date(y, m - 1 + delta, 1);
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1);
+  }
+  function addMonthsToDate(dateStr, delta) {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    const target = new Date(y, m - 1 + delta, 1);
+    const last = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+    return target.getFullYear() + '-' + pad(target.getMonth() + 1) + '-' + pad(Math.min(d, last));
+  }
+  const monthLabel = ym => { const [y, m] = ym.split('-'); return MESES[m - 1] + ' ' + y; };
+  const monthShort = ym => MESES[Number(ym.split('-')[1]) - 1].slice(0, 3);
+  const dateBR = s => s.split('-').reverse().join('/');
+  function dayTitle(s) {
+    const [y, m, d] = s.split('-').map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+  }
+  const lucroOf = v => v.valor - (v.custo || 0);
+  const sum = (arr, fn) => arr.reduce((s, x) => s + fn(x), 0);
+
+  function groupSum(arr, keyFn, valFn) {
+    const o = {};
+    arr.forEach(x => { const k = keyFn(x); o[k] = (o[k] || 0) + valFn(x); });
+    return Object.entries(o).sort((a, b) => b[1] - a[1]);
+  }
+
+  function hbars(entries, red) {
+    if (!entries.length) return '<div class="empty-state" style="padding:24px"><div>Sem dados neste mês.</div></div>';
+    const max = entries[0][1] || 1;
+    return entries.slice(0, 6).map(([k, v]) =>
+      `<div class="hbar-row">
+        <div class="hbar-top ${red ? 'red' : ''}"><span>${esc(k)}</span><span>${fmt0(v)}</span></div>
+        <div class="hbar-track"><div class="hbar-fill ${red ? 'red' : ''}" style="width:${(v / max * 100).toFixed(1)}%"></div></div>
+      </div>`).join('');
+  }
+
+  // ─── NAV ────────────────────────────────────────────
+  function goTo(view) {
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + view));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+    history.replaceState(null, '', '#' + view);
+    window.scrollTo({ top: 0 });
+    renderAll();
+  }
+  document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => goTo(b.dataset.view)));
+
+  $('currentDate').textContent = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+  // ═════════════ DASHBOARD ═════════════
+  let dashYM = curYM();
+  function dashShift(d) { dashYM = addMonths(dashYM, d); renderDashboard(); }
+  function dashToday() { dashYM = curYM(); renderDashboard(); }
+
+  function renderDashboard() {
+    $('dashLabel').textContent = monthLabel(dashYM);
+
+    const vm = vendas.filter(v => ymOf(v.data) === dashYM);
+    const gm = gastos.filter(g => ymOf(g.data) === dashYM);
+
+    const fat = sum(vm, v => v.valor);
+    const lucroBruto = sum(vm, lucroOf);
+    const gas = sum(gm, g => g.valor);
+    const liq = lucroBruto - gas;
+    const receber = sum(vm.filter(v => v.pag === 'Pendente'), v => v.valor);
+    const nPend = vm.filter(v => v.pag === 'Pendente').length;
+
+    $('dFat').textContent = fmt(fat);
+    $('dFatSub').textContent = vm.length + (vm.length === 1 ? ' venda' : ' vendas') + ' · lucro bruto ' + fmt0(lucroBruto);
+    $('dGas').textContent = fmt(gas);
+    $('dGasSub').textContent = gm.length + (gm.length === 1 ? ' lançamento' : ' lançamentos');
+    const liqEl = $('dLiq');
+    liqEl.textContent = fmt(liq);
+    liqEl.className = 'stat-value ' + (liq >= 0 ? 'green' : 'red');
+    $('dRec').textContent = fmt(receber);
+    $('dRecSub').textContent = nPend ? nPend + (nPend === 1 ? ' venda pendente' : ' vendas pendentes') : 'tudo recebido ✓';
+
+    $('dQtd').textContent = vm.length;
+    $('dTicket').textContent = fmt(vm.length ? fat / vm.length : 0);
+    $('dMargem').textContent = (fat ? (liq / fat * 100).toFixed(1) : '0') + '%';
+    const hoje = todayStr();
+    $('dHoje').textContent = agenda.filter(a => a.data === hoje && a.status === 'Agendado').length;
+
+    // Chart — 6 meses terminando no mês selecionado
+    const months = [];
+    for (let i = 5; i >= 0; i--) months.push(addMonths(dashYM, -i));
+    const series = months.map(ym => {
+      const f = sum(vendas.filter(v => ymOf(v.data) === ym), v => v.valor);
+      const lb = sum(vendas.filter(v => ymOf(v.data) === ym), lucroOf);
+      const g = sum(gastos.filter(x => ymOf(x.data) === ym), x => x.valor);
+      return { ym, f, g, liq: lb - g };
+    });
+    const max = Math.max(1, ...series.map(s => Math.max(s.f, s.g)));
+    $('dChart').innerHTML = series.map(s =>
+      `<div class="chart-col ${s.ym === dashYM ? 'sel' : ''}">
+        <div class="chart-bars">
+          <div class="bar fat" style="height:${(s.f / max * 100).toFixed(1)}%" title="Faturamento: ${fmt(s.f)}"></div>
+          <div class="bar gas" style="height:${(s.g / max * 100).toFixed(1)}%" title="Gastos: ${fmt(s.g)}"></div>
+        </div>
+        <div class="chart-x">${monthShort(s.ym)}</div>
+        <div class="chart-net" style="color:${s.liq >= 0 ? 'var(--green)' : 'var(--red)'}">${s.liq >= 0 ? '' : '−'}${fmt0(Math.abs(s.liq))}</div>
+      </div>`).join('');
+
+    // Próximos agendamentos
+    const prox = agenda
+      .filter(a => a.status === 'Agendado' && a.data >= hoje)
+      .sort((a, b) => (a.data + a.hora).localeCompare(b.data + b.hora))
+      .slice(0, 5);
+    $('dNext').innerHTML = prox.length ? prox.map(a => {
+      const [y, m, d] = a.data.split('-').map(Number);
+      const wd = new Date(y, m - 1, d).toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '');
+      return `<div class="mini-appt">
+        <div class="d"><b>${pad(d)}</b><small>${wd}</small></div>
+        <div class="t">${esc(a.cliente)} · ${esc(a.hora)}<span>${esc(a.servico)}${a.veiculo ? ' · ' + esc(a.veiculo) : ''}</span></div>
+      </div>`;
+    }).join('') : '<div class="empty-state" style="padding:24px"><div>Nenhum agendamento futuro.</div></div>';
+
+    $('dServicos').innerHTML = hbars(groupSum(vm, v => v.servico, v => v.valor), false);
+    $('dCategorias').innerHTML = hbars(groupSum(gm, g => g.categoria, g => g.valor), true);
+  }
+
+  // ═════════════ VENDAS ═════════════
+  $('fData').value = todayStr();
+  $('fServico').addEventListener('change', function () {
+    $('grpOutro').style.display = this.value === 'Outro' ? '' : 'none';
+  });
+
+  function addVenda() {
+    const cliente = $('fCliente').value.trim();
+    const sel = $('fServico').value;
+    const servico = sel === 'Outro' ? $('fOutro').value.trim() : sel;
+    const valor = parseFloat($('fValor').value) || 0;
+    const custo = parseFloat($('fCusto').value) || 0;
+    const data = $('fData').value;
+    const pag = $('fPag').value;
+    const veiculo = $('fVeiculo').value.trim();
+
+    if (!cliente || !servico || !valor || !data) { alert('Preencha: Cliente, Serviço, Valor e Data.'); return; }
+
+    vendas.push({ id: Date.now(), cliente, servico, valor, custo, data, pag, veiculo });
+    save();
+    ['fCliente', 'fOutro', 'fVeiculo', 'fValor', 'fCusto'].forEach(id => $(id).value = '');
+    $('fServico').value = '';
+    $('fData').value = todayStr();
+    $('fPag').value = 'Pago';
+    $('grpOutro').style.display = 'none';
+    renderAll();
+  }
+
+  function deleteVenda(id) {
+    if (!confirm('Remover esta venda?')) return;
+    vendas = vendas.filter(v => v.id !== id);
+    save(); renderAll();
+  }
+
+  function togglePag(id) {
+    const v = vendas.find(x => x.id === id);
+    if (!v) return;
+    v.pag = v.pag === 'Pago' ? 'Pendente' : 'Pago';
+    save(); renderAll();
+  }
+
+  function getVendasFiltered() {
+    const mes = $('filterMes').value;
+    const ano = $('filterAno').value;
+    const busca = $('filterBusca').value.toLowerCase();
+    return vendas.filter(v => {
+      const [y, m] = v.data.split('-').map(Number);
+      if (mes !== '' && (m - 1) !== parseInt(mes)) return false;
+      if (ano && y !== parseInt(ano)) return false;
+      if (busca && !v.cliente.toLowerCase().includes(busca) && !v.servico.toLowerCase().includes(busca)) return false;
+      return true;
+    });
+  }
+
+  function renderVendasTable() {
+    const data = getVendasFiltered().sort((a, b) => b.data.localeCompare(a.data) || b.id - a.id);
+    if (!data.length) {
+      $('vendasBody').innerHTML = '';
+      $('vendasEmpty').style.display = '';
+      $('vendasProfit').style.display = 'none';
+      return;
+    }
+    $('vendasEmpty').style.display = 'none';
+    $('vendasProfit').style.display = '';
+    $('vendasProfitValue').textContent = fmt(sum(data, lucroOf));
+
+    const mes = $('filterMes').value, ano = $('filterAno').value;
+    $('vendasPeriod').textContent = mes !== '' && ano ? MESES[mes] + ' ' + ano : mes !== '' ? MESES[mes] : ano ? ano : 'período completo';
+
+    $('vendasBody').innerHTML = data.map(v =>
+      `<tr>
+        <td>${dateBR(v.data)}</td>
+        <td class="td-strong">${esc(v.cliente)}</td>
+        <td>${esc(v.servico)}</td>
+        <td class="muted">${esc(v.veiculo) || '—'}</td>
+        <td class="td-price">${fmt(v.valor)}</td>
+        <td class="muted" style="font-size:0.75rem">${v.custo ? fmt(v.custo) : '—'}</td>
+        <td class="td-profit">${fmt(lucroOf(v))}</td>
+        <td><button class="badge ${v.pag === 'Pago' ? 'badge-green' : 'badge-gold'}" onclick="togglePag(${v.id})" title="Clique para alternar">${v.pag}</button></td>
+        <td><button class="btn-del" onclick="deleteVenda(${v.id})">✕</button></td>
+      </tr>`).join('');
+  }
+
+  function renderVendasStats() {
+    const ym = curYM();
+    const doMes = vendas.filter(v => ymOf(v.data) === ym);
+    $('statTotalMes').textContent = fmt(sum(doMes, v => v.valor));
+    $('statLucroMes').textContent = fmt(sum(doMes, lucroOf));
+    $('statTotalGeral').textContent = fmt(sum(vendas, v => v.valor));
+    $('statCount').textContent = doMes.length;
+    $('statMesNome').textContent = monthLabel(ym);
+  }
+
+  function renderVendasFilters() {
+    const meses = new Set(), anos = new Set();
+    vendas.forEach(v => { const [y, m] = v.data.split('-').map(Number); meses.add(m - 1); anos.add(y); });
+    const sm = $('filterMes'), cm = sm.value;
+    sm.innerHTML = '<option value="">Todos os meses</option>' +
+      [...meses].sort((a, b) => a - b).map(m => `<option value="${m}" ${cm === String(m) ? 'selected' : ''}>${MESES[m]}</option>`).join('');
+    const sa = $('filterAno'), ca = sa.value;
+    sa.innerHTML = '<option value="">Todos os anos</option>' +
+      [...anos].sort((a, b) => b - a).map(a => `<option value="${a}" ${ca === String(a) ? 'selected' : ''}>${a}</option>`).join('');
+  }
+
+  function renderPills() {
+    const groups = {};
+    vendas.forEach(v => {
+      const k = ymOf(v.data);
+      if (!groups[k]) groups[k] = { ym: k, total: 0, lucro: 0 };
+      groups[k].total += v.valor;
+      groups[k].lucro += lucroOf(v);
+    });
+    const sorted = Object.values(groups).sort((a, b) => b.ym.localeCompare(a.ym));
+    const sm = $('filterMes').value, sa = $('filterAno').value;
+    $('monthPills').innerHTML = sorted.map(g => {
+      const [y, m] = g.ym.split('-').map(Number);
+      const active = sm === String(m - 1) && sa === String(y);
+      return `<div class="month-pill ${active ? 'active' : ''}" onclick="filterByMonth(${m - 1},${y})">
+        <span style="font-weight:500">${MESES[m - 1].slice(0, 3)} ${y}</span>
+        <span style="color:var(--gold);margin-left:6px">${fmt0(g.total)}</span>
+        <span style="color:var(--green);margin-left:4px;font-size:0.6rem">↑${fmt0(g.lucro)}</span>
+      </div>`;
+    }).join('');
+  }
+
+  function filterByMonth(mes, ano) {
+    $('filterMes').value = mes;
+    $('filterAno').value = ano;
+    renderVendasTable(); renderPills();
+  }
+  function clearVendaFilters() {
+    $('filterMes').value = ''; $('filterAno').value = ''; $('filterBusca').value = '';
+    renderVendas();
+  }
+  function renderVendas() {
+    renderVendasStats(); renderVendasFilters(); renderVendasTable(); renderPills();
+  }
+
+  // ═════════════ AGENDA ═════════════
+  let agendaFilter = 'proximos';
+  $('aData').value = todayStr();
+  $('aServico').addEventListener('change', function () {
+    $('aGrpOutro').style.display = this.value === 'Outro' ? '' : 'none';
+  });
+  $('agendaChips').addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    agendaFilter = b.dataset.f;
+    document.querySelectorAll('#agendaChips .chip').forEach(c => c.classList.toggle('active', c === b));
+    renderAgenda();
+  });
+
+  function addAgenda() {
+    const cliente = $('aCliente').value.trim();
+    const sel = $('aServico').value;
+    const servico = sel === 'Outro' ? $('aOutro').value.trim() : sel;
+    const data = $('aData').value;
+    const hora = $('aHora').value;
+    if (!cliente || !servico || !data || !hora) { alert('Preencha: Cliente, Serviço, Data e Horário.'); return; }
+
+    const conflito = agenda.find(a => a.status === 'Agendado' && a.data === data && a.hora === hora);
+    if (conflito && !confirm(`Já existe um agendamento às ${hora} neste dia (${conflito.cliente}). Agendar mesmo assim?`)) return;
+
+    agenda.push({
+      id: Date.now(), cliente, servico, data, hora,
+      tel: $('aTel').value.trim(),
+      veiculo: $('aVeiculo').value.trim(),
+      valor: parseFloat($('aValor').value) || 0,
+      obs: $('aObs').value.trim(),
+      status: 'Agendado'
+    });
+    save();
+    ['aCliente', 'aTel', 'aOutro', 'aVeiculo', 'aValor', 'aObs'].forEach(id => $(id).value = '');
+    $('aServico').value = '';
+    $('aGrpOutro').style.display = 'none';
+    renderAll();
+  }
+
+  function concluirAgenda(id) {
+    const a = agenda.find(x => x.id === id);
+    if (!a) return;
+    let valor = a.valor;
+    if (!valor) {
+      const r = prompt('Qual o valor cobrado (R$) por este serviço?');
+      if (r === null) return;
+      valor = parseFloat(String(r).replace(',', '.')) || 0;
+      if (!valor) { alert('Informe um valor válido.'); return; }
+    }
+    vendas.push({ id: Date.now(), cliente: a.cliente, servico: a.servico, valor, custo: 0, data: a.data, pag: 'Pago', veiculo: a.veiculo || '' });
+    a.status = 'Concluído';
+    save(); renderAll();
+  }
+
+  function cancelarAgenda(id) {
+    const a = agenda.find(x => x.id === id);
+    if (!a || !confirm('Cancelar este agendamento?')) return;
+    a.status = 'Cancelado';
+    save(); renderAll();
+  }
+  function deleteAgenda(id) {
+    if (!confirm('Excluir este agendamento?')) return;
+    agenda = agenda.filter(a => a.id !== id);
+    save(); renderAll();
+  }
+
+  function waLink(tel) {
+    let d = (tel || '').replace(/\D/g, '');
+    if (!d) return '';
+    if (d.length <= 11) d = '55' + d;
+    return 'https://wa.me/' + d;
+  }
+
+  function renderAgenda() {
+    const hoje = todayStr();
+    let list;
+    if (agendaFilter === 'hoje') list = agenda.filter(a => a.data === hoje);
+    else if (agendaFilter === 'historico') list = agenda.filter(a => a.status !== 'Agendado' || a.data < hoje);
+    else list = agenda.filter(a => a.status === 'Agendado' && a.data >= hoje);
+
+    list.sort((a, b) => {
+      const k = (a.data + a.hora).localeCompare(b.data + b.hora);
+      return agendaFilter === 'historico' ? -k : k;
+    });
+
+    if (!list.length) {
+      const msg = agendaFilter === 'hoje' ? 'Nada agendado para hoje.' : agendaFilter === 'historico' ? 'Histórico vazio.' : 'Nenhum agendamento futuro.';
+      $('agendaList').innerHTML = `<div class="empty-state"><div class="icon">📅</div><div>${msg}</div></div>`;
+      return;
+    }
+
+    const groups = {};
+    list.forEach(a => { (groups[a.data] = groups[a.data] || []).push(a); });
+    const days = Object.keys(groups).sort();
+    if (agendaFilter === 'historico') days.reverse();
+
+    $('agendaList').innerHTML = days.map(d => {
+      const items = groups[d];
+      const label = d === hoje ? 'Hoje · ' + dayTitle(d) : dayTitle(d);
+      return `<div class="day-group">
+        <div class="day-title"><span>${label}</span><span>${items.length} ${items.length === 1 ? 'serviço' : 'serviços'}</span></div>
+        ${items.map(a => {
+          const wa = waLink(a.tel);
+          const stCls = a.status === 'Agendado' ? 'badge-gold' : a.status === 'Concluído' ? 'badge-green' : 'badge-red';
+          const cls = a.status === 'Concluído' ? 'done' : a.status === 'Cancelado' ? 'canceled' : '';
+          return `<div class="appt ${cls}">
+            <div class="appt-time">${esc(a.hora)}</div>
+            <div class="appt-main">
+              <div class="who">${esc(a.cliente)}</div>
+              <div class="what">
+                ${esc(a.servico)}${a.veiculo ? ' · ' + esc(a.veiculo) : ''}${a.valor ? ' · ' + fmt(a.valor) : ''}
+                ${a.tel ? '<br>' + (wa ? `<a href="${wa}" target="_blank" rel="noopener">💬 ${esc(a.tel)}</a>` : esc(a.tel)) : ''}
+                ${a.obs ? '<br><em>' + esc(a.obs) + '</em>' : ''}
+              </div>
+            </div>
+            <div class="appt-actions">
+              ${a.status === 'Agendado'
+                ? `<button class="btn-ok" onclick="concluirAgenda(${a.id})">✓ Concluir</button>
+                   <button class="btn-ghost" onclick="cancelarAgenda(${a.id})">Cancelar</button>`
+                : `<span class="badge ${stCls}">${a.status}</span>`}
+              <button class="btn-del" onclick="deleteAgenda(${a.id})">✕</button>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>`;
+    }).join('');
+  }
+
+  // ═════════════ GASTOS ═════════════
+  let gastoYM = curYM();
+  $('gData').value = todayStr();
+  function gastoShift(d) { gastoYM = addMonths(gastoYM, d); renderGastos(); }
+  function gastoToday() { gastoYM = curYM(); renderGastos(); }
+
+  function addGasto() {
+    const desc = $('gDesc').value.trim();
+    const valor = parseFloat($('gValor').value) || 0;
+    const data = $('gData').value;
+    const categoria = $('gCat').value;
+    const rep = parseInt($('gRep').value) || 0;
+    if (!desc || !valor || !data) { alert('Preencha: Descrição, Valor e Data.'); return; }
+
+    const base = Date.now();
+    for (let i = 0; i <= rep; i++) {
+      gastos.push({
+        id: base + i,
+        desc: rep ? `${desc} (${i + 1}/${rep + 1})` : desc,
+        categoria, valor,
+        data: i === 0 ? data : addMonthsToDate(data, i)
+      });
+    }
+    save();
+    $('gDesc').value = ''; $('gValor').value = ''; $('gData').value = todayStr(); $('gRep').value = '0';
+    gastoYM = ymOf(data);
+    renderAll();
+  }
+
+  function deleteGasto(id) {
+    if (!confirm('Remover este gasto?')) return;
+    gastos = gastos.filter(g => g.id !== id);
+    save(); renderAll();
+  }
+
+  function renderGastos() {
+    $('gastoLabel').textContent = monthLabel(gastoYM);
+    $('gPeriodNote').textContent = monthLabel(gastoYM);
+    const gm = gastos.filter(g => ymOf(g.data) === gastoYM).sort((a, b) => b.data.localeCompare(a.data) || b.id - a.id);
+    const total = sum(gm, g => g.valor);
+
+    $('gTotal').textContent = fmt(total);
+    $('gQtd').textContent = gm.length + (gm.length === 1 ? ' lançamento' : ' lançamentos');
+
+    const cats = groupSum(gm, g => g.categoria, g => g.valor);
+    $('gTop').textContent = cats.length ? cats[0][0] : '—';
+    $('gTopSub').textContent = cats.length ? fmt(cats[0][1]) + ' (' + Math.round(cats[0][1] / total * 100) + '%)' : 'sem gastos no mês';
+
+    const ano = gastoYM.slice(0, 4);
+    const ga = gastos.filter(g => g.data.startsWith(ano));
+    $('gAno').textContent = fmt(sum(ga, g => g.valor));
+    $('gAnoSub').textContent = 'em ' + ano;
+
+    if (!gm.length) {
+      $('gastosBody').innerHTML = '';
+      $('gastosEmpty').style.display = '';
+      return;
+    }
+    $('gastosEmpty').style.display = 'none';
+    $('gastosBody').innerHTML = gm.map(g =>
+      `<tr>
+        <td>${dateBR(g.data)}</td>
+        <td class="td-strong">${esc(g.desc)}</td>
+        <td><span class="badge badge-gold">${esc(g.categoria)}</span></td>
+        <td class="td-expense">${fmt(g.valor)}</td>
+        <td><button class="btn-del" onclick="deleteGasto(${g.id})">✕</button></td>
+      </tr>`).join('');
+  }
+
+  // ═════════════ BACKUP ═════════════
+  function exportBackup() {
+    const blob = new Blob([JSON.stringify({ vendas, agenda, gastos, exportadoEm: new Date().toISOString() }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'yan-detail-backup-' + todayStr() + '.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  function importBackup(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const d = JSON.parse(reader.result);
+        if (!Array.isArray(d.vendas) || !Array.isArray(d.agenda) || !Array.isArray(d.gastos)) throw new Error();
+        if (!confirm('Isso vai SUBSTITUIR todos os dados atuais pelos do backup. Continuar?')) return;
+        vendas = d.vendas; agenda = d.agenda; gastos = d.gastos;
+        save(); renderAll();
+        alert('Backup importado com sucesso!');
+      } catch (err) {
+        alert('Arquivo de backup inválido.');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  }
+
+  // ═════════════ INIT ═════════════
+  function renderAll() {
+    renderDashboard();
+    renderVendas();
+    renderAgenda();
+    renderGastos();
+  }
+
+  const startView = location.hash.replace('#', '');
+  if (['dashboard', 'vendas', 'agenda', 'gastos'].includes(startView)) goTo(startView);
+  else renderAll();
+  initCloud();
+</script>
+</body>
+</html>
